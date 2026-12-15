@@ -11,7 +11,7 @@ interface SeoHeadProps {
 
 const DEFAULT_TITLE = 'GameSaga – Real-Time Gaming News & Live Wire';
 const DEFAULT_DESCRIPTION =
-  'Track breaking gaming news, PC and console updates, reviews, and live industry dispatches in real time across 11 top outlets on GameSaga.';
+  'Real-time gaming news, reviews, hardware updates, and live industry dispatches across PC, PlayStation, Xbox, and Nintendo on GameSaga.';
 
 function upsertMeta(selector: string, attrName: 'name' | 'property', attrVal: string, content: string): void {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -52,13 +52,13 @@ export function SeoHead({
       let description = DEFAULT_DESCRIPTION;
 
       if (activeArticle) {
-        title = `${activeArticle.title.slice(0, 48)} | GameSaga`;
+        title = `${activeArticle.title.slice(0, 48)} – GameSaga`;
         description = activeArticle.summary.slice(0, 158);
       } else if (selectedCategory !== 'All') {
-        title = `${selectedCategory} Gaming News – Live Wire | GameSaga`;
+        title = `${selectedCategory} Gaming News & Live Wire – GameSaga`;
         description = `Latest real-time ${selectedCategory} gaming news, updates, and features curated across 11 top gaming desks on GameSaga.`;
       } else if (searchQuery.trim()) {
-        title = `${searchQuery.trim()} News – Live Search | GameSaga`;
+        title = `${searchQuery.trim()} Gaming News – GameSaga`;
       }
 
       document.title = title;

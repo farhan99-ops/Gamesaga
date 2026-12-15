@@ -3,18 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GameSaga – Real-Time Gaming News & Live Wire</title>
+    <title>GameSaga – Real-Time Gaming News &amp; Live Wire</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="shortcut icon" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
     <meta
       name="description"
-      content="Track breaking gaming news, PC and console updates, reviews, and live industry dispatches in real time across 11 top outlets on GameSaga."
+      content="Real-time gaming news, reviews, hardware updates, and live industry dispatches across PC, PlayStation, Xbox, and Nintendo on GameSaga."
     />
     <meta
       name="keywords"
       content="gaming news, live gaming wire, PC gaming news, PlayStation news, Xbox news, Nintendo news, game reviews, GameSaga"
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#071326" />
 
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
@@ -73,7 +75,7 @@
       }
     </script>
   </head>
-  <body class="bg-[#F7F4EE] text-[#1C1917] dark:bg-[#111110] dark:text-[#F4F1EA] antialiased selection:bg-[#9A3412]/15 selection:text-[#9A3412] dark:selection:bg-[#EA580C]/25 dark:selection:text-[#FDBA74]">
+  <body class="bg-[#071326] text-white antialiased selection:bg-[#3B82F6]/30 selection:text-white">
     <div id="root"></div>
     <script id="gamesaga-entry" type="module" src="/src/main.tsx" onerror="window.__GAMESAGA_ENTRY_ERR__=true"></script>
     <script id="gamesaga-ghpages-fallback">
@@ -99,11 +101,11 @@
             .catch(function () {
               if (!root || root.childElementCount > 0 || window.__GAMESAGA_MOUNTED__) return;
               root.innerHTML =
-                '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#F7F4EE;color:#1C1917;">' +
-                '<div style="max-width:520px;border:1px solid #E5DFD5;background:#FBF9F5;padding:28px;border-radius:10px;">' +
-                '<h1 style="margin:0 0 10px;font-size:22px;">GameSaga needs a static build for GitHub Pages</h1>' +
-                '<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#57534E;">GitHub Pages is currently serving the unbuilt source root (<code>index.html</code>), so browsers cannot execute <code>/src/main.tsx</code> directly.</p>' +
-                '<p style="margin:0;font-size:14px;line-height:1.6;color:#57534E;">In your GitHub repository go to <strong>Settings → Pages → Source</strong> and select <strong>GitHub Actions</strong> (or <strong>Deploy from a branch → /docs</strong> after pushing the <code>docs/</code> folder).</p>' +
+                '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#071326;color:#FFFFFF;">' +
+                '<div style="max-width:520px;border:1px solid #1D345C;background:#0D1C36;padding:28px;border-radius:10px;">' +
+                '<h1 style="margin:0 0 10px;font-size:22px;color:#FFFFFF;">GameSaga needs a static build for GitHub Pages</h1>' +
+                '<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#CBD5E1;">GitHub Pages is currently serving the unbuilt source root (<code>index.html</code>), so browsers cannot execute <code>/src/main.tsx</code> directly.</p>' +
+                '<p style="margin:0;font-size:14px;line-height:1.6;color:#CBD5E1;">In your GitHub repository go to <strong>Settings → Pages → Source</strong> and select <strong>GitHub Actions</strong> (or <strong>Deploy from a branch → /docs</strong> after pushing the <code>docs/</code> folder).</p>' +
                 '</div></div>';
             });
         }

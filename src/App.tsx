@@ -45,8 +45,15 @@ function loadInitialSearch(): string {
   }
 }
 
+function loadInitialOutlet(): string | null {
+  try {
+    return new URLSearchParams(window.location.search).get('outlet');
+  } catch {
+    return null;
+  }
+}
+
 const SAVED_STORAGE_KEY = 'framepress_saved_articles_v1';
-const THEME_STORAGE_KEY = 'framepress_theme_v1';
 
 function loadSavedArticles(): NewsArticle[] {
   try {
@@ -57,16 +64,6 @@ function loadSavedArticles(): NewsArticle[] {
   } catch {
     return [];
   }
-}
-
-function loadInitialTheme(): 'light' | 'dark' {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return 'light';
 }
 
 export default function App() {
@@ -82,17 +79,16 @@ export default function App() {
   const [staticMode, setStaticMode] = useState(false);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [theme, setTheme] = useState<'light' | 'dark'>(loadInitialTheme);
   const [savedArticles, setSavedArticles] = useState<NewsArticle[]>(loadSavedArticles);
 
   const [selectedCategory, setSelectedCategory] = useState<NewsCategory>(loadInitialCategory);
-  const [selectedOutletId, setSelectedOutletId] = useState<string | null>(null);
+  const [selectedOutletId, setSelectedOutletId] = useState<string | null>(loadInitialOutlet);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState(loadInitialSearch);
   const [visibleCount, setVisibleCount] = useState(25);
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
 
-  // Sync URL query params for shareable, crawlable category & search views
+  // Sync URL query params for shareable, crawlable category, outlet & search views
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -100,6 +96,11 @@ export default function App() {
         params.set('category', selectedCategory);
       } else {
         params.delete('category');
+      }
+      if (selectedOutletId) {
+        params.set('outlet', selectedOutletId);
+      } else {
+        params.delete('outlet');
       }
       if (searchQuery.trim()) {
         params.set('q', searchQuery.trim());
@@ -112,22 +113,7 @@ export default function App() {
     } catch {
       // ignore history errors
     }
-  }, [selectedCategory, searchQuery]);
-
-  // Sync dark class on <html>
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
+  }, [selectedCategory, selectedOutletId, searchQuery]);
 
   // Persist saved articles
   useEffect(() => {
@@ -220,8 +206,6 @@ export default function App() {
         const parsed: StreamUpdateEvent = JSON.parse(event.data);
         if (!parsed.payload) return;
 
-        // If user is near the top of the page, seamlessly apply live updates;
-        // otherwise queue a non-disruptive banner so scroll position doesn't jump.
         if (window.scrollY < 140) {
           setFeed(parsed.payload);
           setPendingFeed(null);
@@ -231,7 +215,6 @@ export default function App() {
             newCount: parsed.newCount ?? 1,
           });
         } else {
-          // Update sync timestamps even if 0 new stories
           setFeed((prev) =>
             prev
               ? {
@@ -343,7 +326,6 @@ export default function App() {
     [savedArticles]
   );
 
-  // Pick Tier 1 + Tier 2 from unfiltered global feed (favoring diverse outlets with images)
   const { leadArticle, secondaryArticles, heroIds } = useMemo(() => {
     const all = feed?.articles ?? [];
     if (all.length === 0) {
@@ -367,7 +349,6 @@ export default function App() {
       if (secondary.length === 3) break;
     }
 
-    // Backfill if fewer than 3 unique-outlet items had images
     if (secondary.length < 3) {
       for (const item of all) {
         if (item.id === lead.id || secondary.some((s) => s.id === item.id)) continue;
@@ -391,7 +372,6 @@ export default function App() {
     const query = searchQuery.trim().toLowerCase();
 
     return all.filter((article) => {
-      // When no filters are active, exclude the 4 hero stories from the top of the wire so they don't duplicate
       if (!hasActiveFilters && heroIds.has(article.id)) {
         return false;
       }
@@ -441,7 +421,7 @@ export default function App() {
   );
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F7F4EE] dark:bg-[#111110]">
+    <div id="top" className="min-h-screen flex flex-col bg-[#071326] text-white">
       <SeoHead
         feed={feed}
         selectedCategory={selectedCategory}
@@ -466,13 +446,11 @@ export default function App() {
           setSearchQuery(val);
           setVisibleCount(25);
         }}
-        theme={theme}
-        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       />
 
-      {/* Live SSE Update Notification Banner (shown only when scrolled down and new articles arrive) */}
+      {/* Live SSE Update Notification Banner */}
       {pendingFeed && (
-        <div className="sticky top-16 z-20 bg-[#9A3412] dark:bg-[#EA580C] text-white border-b border-black/10">
+        <div className="sticky top-16 z-20 bg-[#2563EB] text-white border-b border-white/15">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4 text-xs">
             <span className="font-medium">
               {pendingFeed.newCount}{' '}
@@ -491,37 +469,108 @@ export default function App() {
       )}
 
       <main className="flex-1">
+        {/* Semantic Page Masthead (single H1 matching page title & core topic) */}
+        <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-5 border-b border-[#1D345C] flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-white [text-wrap:balance]">
+              {selectedCategory !== 'All'
+                ? `${selectedCategory} Gaming News & Live Wire`
+                : 'Real-Time Gaming News & Live Wire'}
+            </h1>
+            <p className="mt-1.5 text-sm text-[#CBD5E1] max-w-2xl">
+              Breaking dispatches, hardware coverage, and reviews aggregated live across 11 independent gaming publications.
+            </p>
+          </div>
+          <nav aria-label="Quick desk jumps" className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#CBD5E1]">
+            <a
+              href="./?category=PC"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('PC');
+                setVisibleCount(25);
+              }}
+              className="hover:text-[#60A5FA] transition-colors whitespace-nowrap"
+            >
+              PC News
+            </a>
+            <a
+              href="./?category=PlayStation"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('PlayStation');
+                setVisibleCount(25);
+              }}
+              className="hover:text-[#60A5FA] transition-colors whitespace-nowrap"
+            >
+              PlayStation
+            </a>
+            <a
+              href="./?category=Xbox"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('Xbox');
+                setVisibleCount(25);
+              }}
+              className="hover:text-[#60A5FA] transition-colors whitespace-nowrap"
+            >
+              Xbox
+            </a>
+            <a
+              href="./?category=Nintendo"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('Nintendo');
+                setVisibleCount(25);
+              }}
+              className="hover:text-[#60A5FA] transition-colors whitespace-nowrap"
+            >
+              Nintendo
+            </a>
+            <a
+              href="./?category=Hardware"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('Hardware');
+                setVisibleCount(25);
+              }}
+              className="hover:text-[#60A5FA] transition-colors whitespace-nowrap"
+            >
+              Hardware
+            </a>
+          </nav>
+        </section>
+
         {loading && !feed ? (
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-[#E5DFD5] dark:border-[#2A2825]">
-              <div className="lg:col-span-7 aspect-[16/10] bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded-lg animate-pulse" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-[#1D345C]">
+              <div className="lg:col-span-7 aspect-[16/10] bg-[#0D1C36] rounded-lg animate-pulse" />
               <div className="lg:col-span-5 space-y-4 py-2">
-                <div className="h-3 w-40 bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded animate-pulse" />
-                <div className="h-10 w-full bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded animate-pulse" />
-                <div className="h-10 w-4/5 bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded animate-pulse" />
-                <div className="h-24 w-full bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded animate-pulse" />
+                <div className="h-3 w-40 bg-[#0D1C36] rounded animate-pulse" />
+                <div className="h-10 w-full bg-[#0D1C36] rounded animate-pulse" />
+                <div className="h-10 w-4/5 bg-[#0D1C36] rounded animate-pulse" />
+                <div className="h-24 w-full bg-[#0D1C36] rounded animate-pulse" />
               </div>
             </div>
             <div className="pt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
               {[0, 1, 2].map((n) => (
                 <div key={n} className="space-y-3">
-                  <div className="aspect-[4/3] bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded-md animate-pulse" />
-                  <div className="h-3 w-32 bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded animate-pulse" />
-                  <div className="h-6 w-full bg-[#EBE6DF] dark:bg-[#1E1D1B] rounded animate-pulse" />
+                  <div className="aspect-[4/3] bg-[#0D1C36] rounded-md animate-pulse" />
+                  <div className="h-3 w-32 bg-[#0D1C36] rounded animate-pulse" />
+                  <div className="h-6 w-full bg-[#0D1C36] rounded animate-pulse" />
                 </div>
               ))}
             </div>
           </div>
         ) : error && !feed ? (
           <div className="max-w-xl mx-auto px-4 py-20 text-center">
-            <h1 className="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F4F1EA] mb-3">
+            <h2 className="font-editorial text-2xl font-semibold text-white mb-3">
               Unable to reach the live wire
-            </h1>
-            <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mb-6">{error}</p>
+            </h2>
+            <p className="text-sm text-[#CBD5E1] mb-6">{error}</p>
             <button
               type="button"
               onClick={fetchInitialNews}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#9A3412] dark:bg-[#EA580C] text-white rounded-md cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-md cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Retry Connection</span>
@@ -573,10 +622,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E5DFD5] dark:border-[#2A2825] bg-[#FBF9F5] dark:bg-[#161513]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#78716C] dark:text-[#A8A29E]">
+      <footer className="border-t border-[#1D345C] bg-[#0D1C36]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#94A3B8]">
           <div>
-            <span className="font-editorial font-semibold text-sm text-[#1C1917] dark:text-[#F4F1EA]">
+            <span className="font-editorial font-semibold text-sm text-white">
               GameSaga
             </span>
             <span className="mx-2" aria-hidden="true">
@@ -584,14 +633,66 @@ export default function App() {
             </span>
             <span>Real-time gaming news broadsheet aggregating 11 independent editorial desks.</span>
           </div>
-          <div className="flex flex-wrap items-center gap-5">
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-5">
+            <a
+              href="#top-stories"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigateSection('top-stories');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Top Stories
+            </a>
+            <a
+              href="#live-wire"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigateSection('live-wire');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Live Wire
+            </a>
+            <a
+              href="#outlets-rail"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigateSection('outlets-rail');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Outlets
+            </a>
+            <a
+              href="./?category=Reviews"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('Reviews');
+                handleNavigateSection('live-wire');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Reviews
+            </a>
+            <a
+              href="./?category=Industry"
+              onClick={(e) => {
+                e.preventDefault();
+                setSelectedCategory('Industry');
+                handleNavigateSection('live-wire');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Industry
+            </a>
             {!staticMode && (
               <>
                 <a
                   href="./feed.xml"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
+                  className="hover:text-white transition-colors"
                 >
                   RSS Feed
                 </a>
@@ -599,27 +700,30 @@ export default function App() {
                   href="./sitemap.xml"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
+                  className="hover:text-white transition-colors"
                 >
                   Sitemap
                 </a>
               </>
             )}
-            <button
-              type="button"
-              onClick={() => handleNavigateSection('top')}
-              className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer"
+            <a
+              href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavigateSection('top');
+              }}
+              className="hover:text-white transition-colors"
             >
               Back to top
-            </button>
+            </a>
             <button
               type="button"
               onClick={handleManualRefresh}
-              className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer"
+              className="hover:text-white transition-colors cursor-pointer"
             >
               Sync wire
             </button>
-          </div>
+          </nav>
         </div>
       </footer>
 

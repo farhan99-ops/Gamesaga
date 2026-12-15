@@ -42,7 +42,7 @@ export function ArticleImage({
   if (failedHard) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#EBE6DF] dark:bg-[#23211E] text-[#78716C] dark:text-[#A8A29E] p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#0D1C36] text-[#CBD5E1] p-4 text-center ${className}`}
         role="img"
         aria-label={alt}
       >

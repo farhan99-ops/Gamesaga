@@ -27,15 +27,15 @@ export function FrontPageHero({
     <section
       id="top-stories"
       aria-label="Front page dispatches"
-      className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 border-b border-[#E5DFD5] dark:border-[#2A2825]"
+      className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 border-b border-[#1D345C]"
     >
       {/* Tier 1: Lead Dispatch */}
-      <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-10 border-b border-[#E5DFD5] dark:border-[#2A2825]">
+      <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch pb-10 border-b border-[#1D345C]">
         <div className="lg:col-span-7">
           <button
             type="button"
             onClick={() => onSelectArticle(leadArticle)}
-            className="block w-full h-full overflow-hidden rounded-lg bg-[#EBE6DF] dark:bg-[#1E1D1B] aspect-[16/10] lg:aspect-auto lg:min-h-[380px] text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] dark:focus-visible:ring-[#EA580C]"
+            className="block w-full h-full overflow-hidden rounded-lg bg-[#0D1C36] aspect-[16/10] lg:aspect-auto lg:min-h-[380px] text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
           >
             <ArticleImage
               src={leadArticle.imageUrl}
@@ -51,12 +51,12 @@ export function FrontPageHero({
 
         <div className="lg:col-span-5 flex flex-col justify-between py-1">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] mb-3">
-              <span className="font-semibold text-[#9A3412] dark:text-[#FB923C]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#CBD5E1] mb-3">
+              <span className="font-semibold text-[#60A5FA]">
                 Lead Dispatch
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-medium text-[#1C1917] dark:text-[#F4F1EA]">
+              <span className="font-medium text-white">
                 {leadArticle.outletName}
               </span>
               <span aria-hidden="true">·</span>
@@ -67,23 +67,23 @@ export function FrontPageHero({
               </span>
             </div>
 
-            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.5rem] font-semibold leading-[1.12] tracking-tight text-[#1C1917] dark:text-[#F4F1EA] [text-wrap:balance] mb-4">
+            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.5rem] font-semibold leading-[1.12] tracking-tight text-white [text-wrap:balance] mb-4">
               <button
                 type="button"
                 onClick={() => onSelectArticle(leadArticle)}
-                className="text-left hover:text-[#9A3412] dark:hover:text-[#FB923C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
+                className="text-left hover:text-[#60A5FA] transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
               >
                 {leadArticle.title}
               </button>
-            </h1>
+            </h2>
 
-            <p className="text-[15px] sm:text-base leading-relaxed text-[#44403C] dark:text-[#D6D3CD] max-w-prose mb-6">
+            <p className="text-[15px] sm:text-base leading-relaxed text-[#E2E8F0] max-w-prose mb-6">
               {leadArticle.summary}
             </p>
           </div>
 
-          <div className="pt-4 border-t border-[#E5DFD5] dark:border-[#2A2825] flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs text-[#57534E] dark:text-[#A8A29E] flex items-center gap-2">
+          <div className="pt-4 border-t border-[#1D345C] flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#CBD5E1] flex items-center gap-2">
               <span className="truncate max-w-[180px]">By {leadArticle.author}</span>
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular">{leadArticle.readMinutes} min read</span>
@@ -93,7 +93,7 @@ export function FrontPageHero({
               <button
                 type="button"
                 onClick={() => onSelectArticle(leadArticle)}
-                className="px-4 py-2 text-xs font-semibold bg-[#1C1917] text-[#FBF9F5] hover:bg-[#44403C] dark:bg-[#F4F1EA] dark:text-[#111110] dark:hover:bg-[#D6D3CD] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Read Dispatch
               </button>
@@ -104,8 +104,8 @@ export function FrontPageHero({
                 aria-pressed={leadSaved}
                 className={`p-2 rounded-md border transition-colors cursor-pointer ${
                   leadSaved
-                    ? 'border-[#9A3412] bg-[#9A3412]/10 text-[#9A3412] dark:border-[#EA580C] dark:bg-[#EA580C]/15 dark:text-[#FB923C]'
-                    : 'border-[#E5DFD5] dark:border-[#2E2C28] text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F4F1EA]'
+                    ? 'border-[#60A5FA] bg-[#2563EB]/20 text-[#93C5FD]'
+                    : 'border-[#274373] text-[#CBD5E1] hover:text-white hover:border-[#3B82F6]'
                 }`}
               >
                 <Bookmark className="w-4 h-4" fill={leadSaved ? 'currentColor' : 'none'} />
@@ -115,7 +115,7 @@ export function FrontPageHero({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open original article at ${leadArticle.outletName}`}
-                className="p-2 rounded-md border border-[#E5DFD5] dark:border-[#2E2C28] text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
+                className="p-2 rounded-md border border-[#274373] text-[#CBD5E1] hover:text-white hover:border-[#3B82F6] transition-colors"
               >
                 <ArrowUpRight className="w-4 h-4" />
               </a>
@@ -134,14 +134,14 @@ export function FrontPageHero({
               <article
                 key={article.id}
                 className={`flex flex-col justify-between ${
-                  idx > 0 ? 'md:border-l md:border-[#E5DFD5] dark:md:border-[#2A2825] md:pl-8' : ''
+                  idx > 0 ? 'md:border-l md:border-[#1D345C] md:pl-8' : ''
                 }`}
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => onSelectArticle(article)}
-                    className="block w-full aspect-[4/3] overflow-hidden rounded-md bg-[#EBE6DF] dark:bg-[#1E1D1B] mb-4 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] dark:focus-visible:ring-[#EA580C]"
+                    className="block w-full aspect-[4/3] overflow-hidden rounded-md bg-[#0D1C36] mb-4 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
                   >
                     <ArticleImage
                       src={article.imageUrl}
@@ -153,8 +153,8 @@ export function FrontPageHero({
                     />
                   </button>
 
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] mb-2">
-                    <span className="font-medium text-[#1C1917] dark:text-[#F4F1EA]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#CBD5E1] mb-2">
+                    <span className="font-medium text-white">
                       {article.outletName}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -165,22 +165,22 @@ export function FrontPageHero({
                     </span>
                   </div>
 
-                  <h2 className="font-editorial text-xl font-semibold leading-snug text-[#1C1917] dark:text-[#F4F1EA] [text-wrap:balance] mb-2.5">
+                  <h3 className="font-editorial text-xl font-semibold leading-snug text-white [text-wrap:balance] mb-2.5">
                     <button
                       type="button"
                       onClick={() => onSelectArticle(article)}
-                      className="text-left hover:text-[#9A3412] dark:hover:text-[#FB923C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
+                      className="text-left hover:text-[#60A5FA] transition-colors cursor-pointer focus-visible:outline-none focus-visible:underline"
                     >
                       {article.title}
                     </button>
-                  </h2>
+                  </h3>
 
-                  <p className="text-sm leading-relaxed text-[#57534E] dark:text-[#A8A29E] line-clamp-2 mb-4">
+                  <p className="text-sm leading-relaxed text-[#CBD5E1] line-clamp-2 mb-4">
                     {article.summary}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-[#78716C] dark:text-[#A8A29E] pt-3 border-t border-[#EBE6DF] dark:border-[#24221F]">
+                <div className="flex items-center justify-between text-xs text-[#94A3B8] pt-3 border-t border-[#172B4D]">
                   <span className="truncate max-w-[160px]">{article.author}</span>
                   <div className="flex items-center gap-3">
                     <button
@@ -188,8 +188,8 @@ export function FrontPageHero({
                       onClick={() => onToggleSave(article)}
                       aria-label={isSaved ? 'Remove from saved' : 'Save dispatch'}
                       aria-pressed={isSaved}
-                      className={`hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors cursor-pointer ${
-                        isSaved ? 'text-[#9A3412] dark:text-[#FB923C]' : ''
+                      className={`hover:text-white transition-colors cursor-pointer ${
+                        isSaved ? 'text-[#60A5FA]' : ''
                       }`}
                     >
                       <Bookmark className="w-3.5 h-3.5" fill={isSaved ? 'currentColor' : 'none'} />
@@ -199,7 +199,7 @@ export function FrontPageHero({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open original on ${article.outletName}`}
-                      className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
+                      className="hover:text-white transition-colors"
                     >
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>

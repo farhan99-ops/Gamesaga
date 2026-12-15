@@ -18,16 +18,16 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F7F4EE] text-[#1C1917] p-6">
+        <div className="min-h-screen flex items-center justify-center bg-[#071326] text-white p-6">
           <div className="max-w-md text-center space-y-4">
-            <h1 className="font-editorial text-2xl font-semibold">GameSaga</h1>
-            <p className="text-sm text-[#57534E]">
+            <h1 className="font-editorial text-2xl font-semibold text-white">GameSaga</h1>
+            <p className="text-sm text-[#CBD5E1]">
               Something interrupted rendering ({this.state.message}).
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 text-xs font-semibold bg-[#9A3412] text-white rounded-md cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-md cursor-pointer"
             >
               Reload Page
             </button>
