@@ -39,6 +39,14 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
   }
 }
 
+declare global {
+  interface Window {
+    __GAMESAGA_MOUNTED__?: boolean;
+  }
+}
+
+window.__GAMESAGA_MOUNTED__ = true;
+
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>
     <App />
