@@ -185,6 +185,7 @@ export default function App() {
 
   // Real-time Server-Sent Events subscription (backend mode) or 60s browser live sync (GitHub Pages static mode)
   useEffect(() => {
+    if (loading) return;
     if (staticMode) {
       const interval = setInterval(async () => {
         try {
@@ -274,7 +275,7 @@ export default function App() {
     return () => {
       source.close();
     };
-  }, [staticMode]);
+  }, [loading, staticMode]);
 
   const handleManualRefresh = async () => {
     if (isRefreshing) return;

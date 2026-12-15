@@ -233,6 +233,79 @@ function extractClientImage(item: Rss2JsonItem): string | null {
   return null;
 }
 
+async function fetchSourceViaXmlProxy(source: ClientFeedSource): Promise<{
+  source: ClientFeedSource;
+  articles: NewsArticle[];
+  ok: boolean;
+}> {
+  const endpoint = `https://api.allorigins.win/raw?url=${encodeURIComponent(source.url)}`;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(endpoint, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return { source, articles: [], ok: false };
+
+    const xmlText = await res.text();
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    const itemNodes = Array.from(doc.querySelectorAll('item, entry')).slice(0, 15);
+    const articles: NewsArticle[] = [];
+
+    for (const node of itemNodes) {
+      const title = htmlToPlainText(node.querySelector('title')?.textContent || '');
+      const linkNode = node.querySelector('link');
+      const link = (linkNode?.getAttribute('href') || linkNode?.textContent || '').trim();
+      if (!title || !link) continue;
+
+      const rawHtml =
+        node.querySelector('content\\:encoded, encoded, content, description, summary')?.textContent || '';
+      const plain = htmlToPlainText(rawHtml);
+      const summary =
+        plain.length > 260
+          ? `${plain.slice(0, 257).trimEnd()}...`
+          : plain || `Read full dispatch from ${source.name}.`;
+      const paragraphs = extractParagraphsFromHtml(rawHtml, summary);
+      const wordCount = paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
+      const readMinutes = Math.max(1, Math.min(8, Math.round(wordCount / 180) || 2));
+
+      const dateStr =
+        node.querySelector('pubDate, published, updated')?.textContent || '';
+      const parsed = dateStr ? Date.parse(dateStr) : Date.now();
+      const publishedTimestamp = Math.min(Number.isNaN(parsed) ? Date.now() : parsed, Date.now());
+
+      const mediaEl = node.querySelector('enclosure[url], media\\:content[url], media\\:thumbnail[url], content[url], thumbnail[url]');
+      let imageUrl: string | null = mediaEl?.getAttribute('url') || null;
+      if (!imageUrl) {
+        const imgMatch = rawHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (imgMatch && /^https?:\/\//i.test(imgMatch[1])) {
+          imageUrl = imgMatch[1];
+        }
+      }
+
+      articles.push({
+        id: hashId(`${source.id}:${link}`),
+        title,
+        link,
+        outletId: source.id,
+        outletName: source.name,
+        outletRegion: source.region,
+        author: htmlToPlainText(node.querySelector('dc\\:creator, creator, author name, author')?.textContent || '') || source.name,
+        publishedAt: new Date(publishedTimestamp).toISOString(),
+        publishedTimestamp,
+        summary,
+        paragraphs: paragraphs.length > 0 ? paragraphs : [summary],
+        imageUrl,
+        categories: inferClientCategories(source, title, summary, []),
+        readMinutes,
+      });
+    }
+
+    return { source, articles, ok: articles.length > 0 };
+  } catch {
+    return { source, articles: [], ok: false };
+  }
+}
+
 async function fetchSourceViaRss2Json(source: ClientFeedSource): Promise<{
   source: ClientFeedSource;
   articles: NewsArticle[];
@@ -245,10 +318,10 @@ async function fetchSourceViaRss2Json(source: ClientFeedSource): Promise<{
     const res = await fetch(endpoint, { signal: controller.signal });
     clearTimeout(timer);
 
-    if (!res.ok) return { source, articles: [], ok: false };
+    if (!res.ok) return fetchSourceViaXmlProxy(source);
     const data: Rss2JsonResponse = await res.json();
     if (data.status !== 'ok' || !Array.isArray(data.items)) {
-      return { source, articles: [], ok: false };
+      return fetchSourceViaXmlProxy(source);
     }
 
     const articles: NewsArticle[] = [];
@@ -292,9 +365,9 @@ async function fetchSourceViaRss2Json(source: ClientFeedSource): Promise<{
       });
     }
 
-    return { source, articles, ok: articles.length > 0 };
+    return articles.length > 0 ? { source, articles, ok: true } : fetchSourceViaXmlProxy(source);
   } catch {
-    return { source, articles: [], ok: false };
+    return fetchSourceViaXmlProxy(source);
   }
 }
 
