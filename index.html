@@ -75,22 +75,47 @@
   </head>
   <body class="bg-[#F7F4EE] text-[#1C1917] dark:bg-[#111110] dark:text-[#F4F1EA] antialiased selection:bg-[#9A3412]/15 selection:text-[#9A3412] dark:selection:bg-[#EA580C]/25 dark:selection:text-[#FDBA74]">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <script>
+    <script id="gamesaga-entry" type="module" src="/src/main.tsx" onerror="window.__GAMESAGA_ENTRY_ERR__=true"></script>
+    <script id="gamesaga-ghpages-fallback">
       (function () {
-        setTimeout(function () {
+        function handleUnbuiltRoot() {
           if (window.__GAMESAGA_MOUNTED__) return;
           var root = document.getElementById('root');
           if (root && root.childElementCount > 0) return;
-          if (window.location.pathname.indexOf('/docs') !== -1) return;
-          fetch('./docs/index.html', { method: 'HEAD' })
+          var path = window.location.pathname;
+          if (path.indexOf('/docs') !== -1) return;
+          var base = path.endsWith('/') || path.endsWith('.html')
+            ? path.replace(/[^/]*$/, '')
+            : path + '/';
+          var docsUrl = base + 'docs/' + window.location.search + window.location.hash;
+          fetch(base + 'docs/index.html')
             .then(function (res) {
               if (res.ok) {
-                window.location.replace('./docs/' + window.location.search + window.location.hash);
+                window.location.replace(docsUrl);
+                return;
               }
+              throw new Error('docs not found');
             })
-            .catch(function () {});
-        }, 1200);
+            .catch(function () {
+              if (!root || root.childElementCount > 0 || window.__GAMESAGA_MOUNTED__) return;
+              root.innerHTML =
+                '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#F7F4EE;color:#1C1917;">' +
+                '<div style="max-width:520px;border:1px solid #E5DFD5;background:#FBF9F5;padding:28px;border-radius:10px;">' +
+                '<h1 style="margin:0 0 10px;font-size:22px;">GameSaga needs a static build for GitHub Pages</h1>' +
+                '<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#57534E;">GitHub Pages is currently serving the unbuilt source root (<code>index.html</code>), so browsers cannot execute <code>/src/main.tsx</code> directly.</p>' +
+                '<p style="margin:0;font-size:14px;line-height:1.6;color:#57534E;">In your GitHub repository go to <strong>Settings → Pages → Source</strong> and select <strong>GitHub Actions</strong> (or <strong>Deploy from a branch → /docs</strong> after pushing the <code>docs/</code> folder).</p>' +
+                '</div></div>';
+            });
+        }
+        var entry = document.getElementById('gamesaga-entry');
+        if (entry) {
+          entry.addEventListener('error', handleUnbuiltRoot);
+        }
+        if (window.__GAMESAGA_ENTRY_ERR__) {
+          handleUnbuiltRoot();
+        } else {
+          setTimeout(handleUnbuiltRoot, 1500);
+        }
       })();
     </script>
   </body>
