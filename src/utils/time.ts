@@ -1,10 +1,14 @@
 import type { NewsCategory } from '../types/news';
+import editorialPcHardware from '../assets/images/editorial_pc_hardware_1797345573691.jpg';
+import editorialConsoleController from '../assets/images/editorial_console_controller_1797345573574.jpg';
+import editorialIndieStudio from '../assets/images/editorial_indie_studio_1797345574313.jpg';
+import editorialIndustryBriefing from '../assets/images/editorial_industry_briefing_1797345574309.jpg';
 
 export const FALLBACK_IMAGES = {
-  pc: '/src/assets/images/editorial_pc_hardware_1797345573691.jpg',
-  console: '/src/assets/images/editorial_console_controller_1797345573574.jpg',
-  indie: '/src/assets/images/editorial_indie_studio_1797345574313.jpg',
-  industry: '/src/assets/images/editorial_industry_briefing_1797345574309.jpg',
+  pc: editorialPcHardware,
+  console: editorialConsoleController,
+  indie: editorialIndieStudio,
+  industry: editorialIndustryBriefing,
 } as const;
 
 export function getEditorialFallbackImage(categories: NewsCategory[], outletId: string): string {

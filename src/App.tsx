@@ -12,6 +12,7 @@ import { FrontPageHero } from './components/FrontPageHero';
 import { LiveWireSection } from './components/LiveWireSection';
 import { ArticleReaderDrawer } from './components/ArticleReaderDrawer';
 import { SeoHead } from './components/SeoHead';
+import { fetchClientSideNews } from './utils/clientNewsFallback';
 
 const VALID_CATEGORIES = new Set<NewsCategory>([
   'All',
@@ -78,6 +79,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [streamConnected, setStreamConnected] = useState(false);
+  const [staticMode, setStaticMode] = useState(false);
 
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [theme, setTheme] = useState<'light' | 'dark'>(loadInitialTheme);
@@ -144,23 +146,34 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Initial fetch
+  // Initial fetch (uses Express backend when available; falls back to live browser RSS on GitHub Pages)
   const fetchInitialNews = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/news');
-      if (!response.ok) {
-        throw new Error(`Feed server responded with ${response.status}`);
+      const response = await fetch('./api/news');
+      const contentType = response.headers.get('content-type') || '';
+      if (response.ok && contentType.includes('application/json')) {
+        const data: NewsFeedPayload = await response.json();
+        setStaticMode(false);
+        setFeed(data);
+        return;
       }
-      const data: NewsFeedPayload = await response.json();
-      setFeed(data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load the live gaming wire right now.'
-      );
+      throw new Error('No dynamic backend detected');
+    } catch {
+      // Static host (e.g. GitHub Pages) fallback: aggregate live gaming RSS feeds directly in browser
+      try {
+        const clientData = await fetchClientSideNews();
+        setStaticMode(true);
+        setStreamConnected(true);
+        setFeed(clientData);
+      } catch (clientErr) {
+        setError(
+          clientErr instanceof Error
+            ? clientErr.message
+            : 'Unable to load the live gaming wire right now.'
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -170,9 +183,31 @@ export default function App() {
     void fetchInitialNews();
   }, [fetchInitialNews]);
 
-  // Real-time Server-Sent Events subscription
+  // Real-time Server-Sent Events subscription (backend mode) or 60s browser live sync (GitHub Pages static mode)
   useEffect(() => {
-    const source = new EventSource('/api/stream');
+    if (staticMode) {
+      const interval = setInterval(async () => {
+        try {
+          const updated = await fetchClientSideNews();
+          setStreamConnected(true);
+          setFeed((prev) => {
+            if (!prev) return updated;
+            const prevIds = new Set(prev.articles.map((a) => a.id));
+            const newCount = updated.articles.filter((a) => !prevIds.has(a.id)).length;
+            if (window.scrollY >= 140 && newCount > 0) {
+              setPendingFeed({ payload: updated, newCount });
+              return prev;
+            }
+            return updated;
+          });
+        } catch {
+          setStreamConnected(false);
+        }
+      }, 60_000);
+      return () => clearInterval(interval);
+    }
+
+    const source = new EventSource('./api/stream');
 
     const handleConnected = () => {
       setStreamConnected(true);
@@ -239,17 +274,25 @@ export default function App() {
     return () => {
       source.close();
     };
-  }, []);
+  }, [staticMode]);
 
   const handleManualRefresh = async () => {
     if (isRefreshing) return;
     setIsRefreshing(true);
     try {
-      const response = await fetch('/api/news/refresh', { method: 'POST' });
-      if (response.ok) {
-        const data: NewsFeedPayload = await response.json();
+      if (staticMode) {
+        const data = await fetchClientSideNews();
+        setStreamConnected(true);
         setFeed(data);
         setPendingFeed(null);
+      } else {
+        const response = await fetch('./api/news/refresh', { method: 'POST' });
+        const contentType = response.headers.get('content-type') || '';
+        if (response.ok && contentType.includes('application/json')) {
+          const data: NewsFeedPayload = await response.json();
+          setFeed(data);
+          setPendingFeed(null);
+        }
       }
     } catch {
       // leave existing feed intact if refresh request hiccups
@@ -541,22 +584,26 @@ export default function App() {
             <span>Real-time gaming news broadsheet aggregating 11 independent editorial desks.</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <a
-              href="/feed.xml"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
-            >
-              RSS Feed
-            </a>
-            <a
-              href="/sitemap.xml"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
-            >
-              Sitemap
-            </a>
+            {!staticMode && (
+              <>
+                <a
+                  href="./feed.xml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
+                >
+                  RSS Feed
+                </a>
+                <a
+                  href="./sitemap.xml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#1C1917] dark:hover:text-[#F4F1EA] transition-colors"
+                >
+                  Sitemap
+                </a>
+              </>
+            )}
             <button
               type="button"
               onClick={() => handleNavigateSection('top')}

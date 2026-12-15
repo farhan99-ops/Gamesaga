@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { NewsArticle, NewsCategory, NewsFeedPayload } from '../types/news';
+import { FALLBACK_IMAGES } from '../utils/time';
 
 interface SeoHeadProps {
   feed: NewsFeedPayload | null;
@@ -69,7 +70,7 @@ export function SeoHead({
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
     upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
 
-    const absoluteFallbackImage = `${origin}/src/assets/images/editorial_console_controller_1797345573574.jpg`;
+    const absoluteFallbackImage = new URL(FALLBACK_IMAGES.console, window.location.href).href;
     const socialImage = activeArticle?.imageUrl || absoluteFallbackImage;
     upsertMeta('meta[property="og:image"]', 'property', 'og:image', socialImage);
     upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', socialImage);
