@@ -1,0 +1,8 @@
+{
+  "name": "FramePress",
+  "description": "Real-time gaming news broadsheet and live editorial wire aggregating breaking dispatches across PC, PlayStation, Xbox, Nintendo, and the global games industry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
